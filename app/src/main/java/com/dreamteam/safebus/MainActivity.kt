@@ -10,7 +10,7 @@ import com.dreamteam.safebus.shared.ui.ConnectedApp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (!BuildConfig.DEBUG) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         setContent { ConnectedApp(application as SafeBusApplication, lifecycle) }
     }
