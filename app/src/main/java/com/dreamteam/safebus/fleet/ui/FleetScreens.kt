@@ -32,7 +32,7 @@ import java.time.ZoneId
     var map by remember { mutableStateOf(false) }
     var filter by remember { mutableIntStateOf(R.string.ui_all) }
     var selected by remember { mutableStateOf<Long?>(null) }
-    CorePage(R.string.core_fleet, state.busy, state.failure, refresh) {
+    CorePage(R.string.core_fleet, state.busy, state.failure, refresh, showLoading = state.showLoading) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.core_small))) {
             listOf(false to R.string.ui_list, true to R.string.ui_map).forEach { (value, label) ->
                 FilterChip(map == value, { map = value }, { Text(stringResource(label)) },
@@ -131,7 +131,7 @@ enum class ProvisionForm(val title: Int) {
     }.orEmpty()
     fun selected(key: String) = options(key).any { it.id.toString() == fields[key] && it.enabled }
     val catalogReady = catalog.value != null && !catalog.busy && catalog.failure == null
-    CorePage(R.string.core_assignments, state.busy, state.failure) {
+    CorePage(R.string.core_assignments, state.busy, state.failure, showLoading = state.showLoading) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.core_small))) {
             ProvisionForm.entries.forEach { option -> FilterChip(form == option, { form = option; clear() },
                 { Text(stringResource(option.title)) }, Modifier.heightIn(min = dimensionResource(R.dimen.core_secondary_height)), enabled = !state.busy) }
