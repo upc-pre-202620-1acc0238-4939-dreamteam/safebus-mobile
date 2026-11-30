@@ -17,7 +17,7 @@ fun JSONObject.toFleetBus(): FleetBus {
         optJSONObject("shift")?.optionalLong("shiftId"), optJSONObject("route")?.optionalString("name"), optJSONObject("driver")?.optionalString("fullName"),
         location.getString("status"), position, getJSONArray("emergencies").length(),
         objects("passengerGroups").count { it.getString("status") == "AWAITING_APPROVAL" },
-        objects("passengerGroups").map { GroupCount(it.getString("status"), it.getInt("requestCount"), it.getInt("attachedCount")) })
+        objects("passengerGroups").map { GroupCount(it.getString("status"), it.getInt("requestCount"), it.getInt("attachedCount")) }, optionalInt("registeredPassengerCount"))
 }
 
 class RemoteFleetRepository(private val api: ApiClient) : FleetRepository {
