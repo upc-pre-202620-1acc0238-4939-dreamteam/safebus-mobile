@@ -6,9 +6,9 @@ import java.time.Instant
 
 data class FleetBus(val id: Long, val plate: String, val enabled: Boolean, val capacity: Int?, val shiftId: Long?,
     val route: String?, val driver: String?, val locationStatus: String, val position: Position?, val emergencyCount: Int, val pendingGroups: Int,
-    val groups: List<GroupCount> = emptyList()) {
+    val groups: List<GroupCount> = emptyList(), val registeredPassengerCount: Int? = null) {
     val driverActive: Boolean get() = shiftId != null
-    init { require(id > 0 && (capacity == null || capacity > 0) && emergencyCount >= 0) }
+    init { require(id > 0 && (capacity == null || capacity > 0) && emergencyCount >= 0 && (registeredPassengerCount == null || registeredPassengerCount >= 0)) }
 }
 data class GroupCount(val status: String, val contributors: Int, val attached: Int) {
     init { require(contributors >= 0 && attached >= 0) }

@@ -7,6 +7,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FleetTest {
+    @Test fun registeredPassengersDistinguishMissingDataFromAnEmptyBus() {
+        val bus = FleetBus(1, "ABC-123", true, 30, null, null, null, "UNAVAILABLE", null, 0, 0)
+        assertNull(bus.registeredPassengerCount)
+        assertEquals(0, bus.copy(registeredPassengerCount = 0).registeredPassengerCount)
+        assertEquals(4, bus.copy(registeredPassengerCount = 4).registeredPassengerCount)
+        assertThrows(IllegalArgumentException::class.java) { bus.copy(registeredPassengerCount = -1) }
+    }
     @Test fun contributorAndAttachedCountsRemainDistinctAndNonNegative() {
         val group = GroupCount("AWAITING_APPROVAL", 3, 2)
         assertEquals(3, group.contributors); assertEquals(2, group.attached)
