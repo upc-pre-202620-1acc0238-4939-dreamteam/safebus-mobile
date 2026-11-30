@@ -28,8 +28,9 @@ android {
         applicationId = "com.dreamteam.safebus"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+        buildConfigField("boolean", "ALLOW_SCREEN_CAPTURE", providers.gradleProperty("safebusAllowScreenCapture").map { it.equals("true", ignoreCase = true) }.orElse(false).get().toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
