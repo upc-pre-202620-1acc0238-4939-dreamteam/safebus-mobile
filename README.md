@@ -4,7 +4,7 @@ Aplicación nativa conectada a **SafeBus API** para **Supervisor y Conductor**, 
 
 El segmento **Pasajero corresponde a la aplicación Flutter del equipo**. Android no ofrece registro ni navegación de pasajeros y rechaza el acceso de esas cuentas, incluidas sesiones guardadas de versiones anteriores. El Supervisor conserva la revisión de sus solicitudes, evidencias y emergencias mediante el backend compartido.
 
-Esta guía corresponde a la versión actual de `develop`, que incluye asignación de turnos mediante **calendario y reloj**. La versión interna es `0.1.1` (`versionCode = 2`). Genere el APK desde el código actualizado; los APK antiguos pueden conservar los tres segmentos y los campos de fecha manuales.
+Esta guía corresponde a la versión actual de `develop`, que incluye asignación de turnos mediante **calendario y reloj**. La versión interna es `0.1.2` (`versionCode = 3`). Genere el APK desde el código actualizado; los APK antiguos pueden conservar los tres segmentos y los campos de fecha manuales.
 
 ## Requisitos
 
@@ -244,7 +244,7 @@ El paquete conectado es `com.dreamteam.safebus`, organizado en los contextos `ia
 ### Diagnóstico del Sistema y Sesión
 
 En la sección de Cuenta (`AccountScreen`), tanto el conductor como el supervisor disponen de una tarjeta de diagnóstico (`DiagnosticsCard`):
-- **Versión y compilación**: Muestra la versión de la aplicación (`0.1.0`) y el número de compilación interno.
+- **Versión y compilación**: Muestra la versión de la aplicación (`0.1.2`) y el número de compilación interno.
 - **Servidor y entorno**: Identifica si la sesión opera contra el entorno de desarrollo local (`10.0.2.2` / `127.0.0.1`) o contra el despliegue en nube (Railway).
 - **Envíos pendientes**: Indica si existen transacciones o evidencias pendientes de sincronizar con el backend.
 
