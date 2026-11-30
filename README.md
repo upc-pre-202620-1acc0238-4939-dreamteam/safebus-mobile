@@ -4,7 +4,7 @@ Aplicación nativa conectada a **SafeBus API** para **Supervisor y Conductor**, 
 
 El segmento **Pasajero corresponde a la aplicación Flutter del equipo**. Android no ofrece registro ni navegación de pasajeros y rechaza el acceso de esas cuentas, incluidas sesiones guardadas de versiones anteriores. El Supervisor conserva la revisión de sus solicitudes, evidencias y emergencias mediante el backend compartido.
 
-Esta guía corresponde a la versión actual de `develop`, que incluye asignación de turnos mediante **calendario y reloj**. La versión interna continúa siendo `0.1.0` (`versionCode = 1`). Genere el APK desde el código actualizado; los APK antiguos pueden conservar los tres segmentos y los campos de fecha manuales.
+Esta guía corresponde a la versión actual de `develop`, que incluye asignación de turnos mediante **calendario y reloj**. La versión interna es `0.1.1` (`versionCode = 2`). Genere el APK desde el código actualizado; los APK antiguos pueden conservar los tres segmentos y los campos de fecha manuales.
 
 ## Requisitos
 
@@ -135,6 +135,18 @@ También puede incluir esa URL al compilar:
 Sin ese parámetro, debug utiliza `http://10.0.2.2:8080` como valor predeterminado. Si ya guardó otra URL desde la aplicación, cámbiela también allí: la preferencia guardada tiene prioridad sobre el valor de compilación.
 
 Debug solo permite HTTP para `10.0.2.2`, `127.0.0.1` y `localhost`. Una URL HTTP de la red Wi-Fi, como `192.168.x.x`, será rechazada; utilice el túnel USB o HTTPS. Release exige HTTPS y no tiene una URL predeterminada. `assembleRelease` produce un APK **sin firma de distribución** mientras no se configure una firma; para estas pruebas instale el APK debug generado.
+
+### Captura y uso compartido de pantalla (`safebusAllowScreenCapture`)
+
+Por defecto la aplicación marca su ventana con `FLAG_SECURE`: Android bloquea capturas de pantalla, grabación, compartir pantalla en videollamadas y la vista previa en aplicaciones recientes. Los diálogos de la aplicación heredan esa protección. Este comportamiento **se mantiene en todos los builds** salvo que se compile con la propiedad de Gradle:
+
+```powershell
+./gradlew.bat assembleRelease '-PsafebusAllowScreenCapture=true' '-PsafebusApiUrl=https://safebus-api-production-cb4d.up.railway.app'
+```
+
+La propiedad se expone como `BuildConfig.ALLOW_SCREEN_CAPTURE` (`false` si se omite o tiene cualquier valor distinto de `true`). Solo con ella `MainActivity` deja de aplicar `FLAG_SECURE`.
+
+> **Aviso:** un APK compilado con `-PsafebusAllowScreenCapture=true` expone en capturas, grabaciones y videollamadas todos los datos visibles (cuentas, ubicaciones de buses, emergencias, evidencias fotográficas). Úselo únicamente para validación y pruebas con **datos de prueba**; no lo distribuya a usuarios con datos reales.
 
 ## 5. Recorridos conectados por rol
 
