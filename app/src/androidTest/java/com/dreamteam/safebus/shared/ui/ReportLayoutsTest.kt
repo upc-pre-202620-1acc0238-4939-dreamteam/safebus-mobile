@@ -55,12 +55,14 @@ class ReportLayoutsTest {
         compose.onNodeWithTag("closeShift").assertExists()
         capture("shift")
     }
-    @Test fun fleetKeepsOccupancyAndLocationIndependent() {
-        val bus = FleetBus(1, "ABC-123", true, 40, 1, "Route 301", "Ana Perez", "STALE", Position(-12.04, -77.03, 5.0, Instant.EPOCH), 1, 1)
+    @Test fun fleetKeepsRegisteredPassengersAndLocationIndependent() {
+        val bus = FleetBus(1, "ABC-123", true, 40, 1, "Route 301", "Ana Perez", "STALE", Position(-12.04, -77.03, 5.0, Instant.EPOCH), 1, 1, registeredPassengerCount = 28)
         show { FleetScreen(ScreenState(FleetState(FleetOverview(listOf(bus), Instant.EPOCH))), {}) }
-        compose.onNodeWithText("28 of 40 passengers").assertExists()
+        compose.onNodeWithTag("passengerCount:1").assertTextEquals("28 passengers with active journeys")
+        compose.onNodeWithTag("driverStatus:1").assertTextEquals("Driver on active shift")
+        compose.onNodeWithTag("emergencyStatus:1").assertTextEquals("1 active emergency")
+        compose.onNodeWithTag("busDetails:1").performScrollTo().performClick()
         compose.onNodeWithText("Last known data").assertExists()
-        compose.onNodeWithTag("busDetails:1").assertExists()
         capture("fleet")
     }
     @Test fun emergenciesPrioritizeDriversAndOpenAnIndependentDetail() {
