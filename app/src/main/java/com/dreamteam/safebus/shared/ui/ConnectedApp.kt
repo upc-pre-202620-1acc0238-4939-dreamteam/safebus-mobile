@@ -170,12 +170,12 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
         if (foreground && shift != null) startLocation()
         if (shift == null) application.stopService(Intent(application, LocationTrackingService::class.java))
     }
-    fun refresh() {
+    fun refresh(background: Boolean = false) {
         when (tab) {
             Destination.SHIFT -> account.tripModel.refresh()
-            Destination.DRIVER_ALERTS -> account.safetyModel.alerts()
-            Destination.FLEET -> account.fleetModel.refresh()
-            Destination.EMERGENCIES, Destination.REVIEWS -> account.safetyModel.review()
+            Destination.DRIVER_ALERTS -> if (background) account.safetyModel.alertsInBackground() else account.safetyModel.alerts()
+            Destination.FLEET -> if (background) account.fleetModel.refreshInBackground() else account.fleetModel.refresh()
+            Destination.EMERGENCIES, Destination.REVIEWS -> if (background) account.safetyModel.reviewInBackground() else account.safetyModel.review()
             else -> Unit
         }
     }
@@ -183,15 +183,15 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
     LaunchedEffect(foreground, account) {
         if (foreground && account.session.role == Role.SUPERVISOR) account.events.observe().collect { event ->
             connected = event !is LiveEvent.Disconnected
-            if (connected) { account.safetyModel.review(); account.fleetModel.refresh() }
+            if (connected) { account.safetyModel.reviewInBackground(); account.fleetModel.refreshInBackground() }
         }
     }
     LaunchedEffect(foreground, tab) {
         if (foreground) while (true) {
             account.syncModel.retry()
             delay(if (account.session.role == Role.SUPERVISOR) 5_000 else 15_000)
-            if (account.session.role == Role.SUPERVISOR && tab != Destination.FLEET) account.fleetModel.refresh()
-            if (tab != Destination.SHIFT) refresh()
+            if (account.session.role == Role.SUPERVISOR && tab != Destination.FLEET) account.fleetModel.refreshInBackground()
+            if (tab != Destination.SHIFT) refresh(background = true)
         }
     }
     BackHandler(tab != tabs.first()) { tab = tabs.first() }
