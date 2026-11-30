@@ -2,12 +2,50 @@ package com.dreamteam.safebus.fleet.ui
 
 import com.dreamteam.safebus.fleet.domain.*
 import com.dreamteam.safebus.shared.domain.*
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.time.Instant
 import org.junit.Assert.*
 import org.junit.Test
 
 class FleetViewModelTest {
+    @Test fun automaticUpdatesAreSilentAfterInitialLoadAndManualRefreshShowsProgress() = runBlocking {
+        val first = FleetOverview(listOf(FleetBus(1, "QA-1", true, 30, 7, "Route", "Driver", "CURRENT", null, 0, 0,
+            registeredPassengerCount = 0)), Instant.EPOCH)
+        var response = CompletableDeferred<DomainResult<FleetOverview>>()
+        var writes = 0
+        val model = FleetViewModel(object : FleetRepository {
+            override suspend fun overview() = response.await()
+            override suspend fun save(change: FleetChange): DomainResult<ProvisionReceipt> {
+                writes++
+                return DomainResult.Success(ProvisionReceipt(1))
+            }
+        }, Dispatchers.Unconfined)
+        model.refreshInBackground()
+        assertTrue(model.state.value.showLoading)
+        response.complete(DomainResult.Success(first))
+        response = CompletableDeferred()
+        model.refreshInBackground()
+        assertTrue(model.state.value.busy)
+        assertFalse(model.state.value.showLoading)
+        assertEquals(first, model.state.value.value.overview)
+        val updated = first.copy(buses = listOf(first.buses.single().copy(registeredPassengerCount = 4)))
+        response.complete(DomainResult.Success(updated))
+        assertEquals(4, model.state.value.value.overview!!.buses.single().registeredPassengerCount)
+        response = CompletableDeferred()
+        model.refresh()
+        assertTrue(model.state.value.showLoading)
+        response.complete(DomainResult.Success(updated))
+        response = CompletableDeferred()
+        model.refreshInBackground()
+        response.complete(DomainResult.Error(Failure(FailureKind.NETWORK)))
+        assertFalse(model.state.value.showLoading)
+        assertFalse(model.state.value.busy)
+        assertNull(model.state.value.value.overview)
+        assertEquals(FailureKind.NETWORK, model.state.value.failure?.kind)
+        assertEquals(0, writes)
+    }
     @Test fun updatesActiveShiftAndEmergenciesAndClearsStaleInformationOnFailure() {
         val bus = FleetBus(23, "AHF-706", true, 30, 7, "Route", "Carlos", "CURRENT", null, 1, 0)
         var result: DomainResult<FleetOverview> = DomainResult.Success(FleetOverview(listOf(bus), Instant.EPOCH))

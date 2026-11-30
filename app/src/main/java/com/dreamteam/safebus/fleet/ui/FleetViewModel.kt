@@ -9,7 +9,9 @@ data class FleetState(val overview: FleetOverview? = null, val receipt: Provisio
     val saveResult: DomainResult<ProvisionReceipt>? = null)
 
 class FleetViewModel(private val repository: FleetRepository, dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate) : TaskViewModel<FleetState>(FleetState(), dispatcher) {
-    fun refresh() = execute { old ->
+    fun refresh() = load(false)
+    fun refreshInBackground() = load(state.value.value.overview != null)
+    private fun load(background: Boolean) = execute(background) { old ->
         when (val result = repository.overview()) {
             is DomainResult.Success -> DomainResult.Success(old.copy(overview = result.value))
             is DomainResult.Error -> { update(old.copy(overview = null)); result }
