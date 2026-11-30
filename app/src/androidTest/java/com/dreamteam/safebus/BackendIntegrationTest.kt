@@ -59,11 +59,12 @@ class BackendIntegrationTest {
         val conductor = Client(endpoint)
         value(conductor.auth.signIn("ext-$suffix", "Integration2026!"))
         val shift = value(conductor.trip.activate(assignment.id, requireNotNull(driver.credential)))
+        assertEquals(0, value(supervisor.fleet.overview()).buses.single { it.id == bus.id }.registeredPassengerCount)
         val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
         val output = java.io.ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, output); bitmap.recycle()
         val image = output.toByteArray()
-        val requests = List(3) {
+        val requests = List(4) { index ->
             var externalToken: String? = null
             val external = ApiClient(endpoint, true, { externalToken }, {}, UrlConnectionEngine())
             val dni = kotlin.random.Random.nextInt(10_000_000, 99_999_999).toString()
@@ -75,13 +76,18 @@ class BackendIntegrationTest {
             assertNull(android.auth.session.value)
             assertTrue(android.store.data.isEmpty())
             val journeyId = value(external.call("POST", "/api/v1/journeys", jsonBody("busQrCode" to bus.credential), "application/json") { it.json().getLong("journeyId") })
+            assertEquals(index + 1, value(supervisor.fleet.overview()).buses.single { it.id == bus.id }.registeredPassengerCount)
+            val repeatedJourney = value(external.call("POST", "/api/v1/journeys", jsonBody("busQrCode" to bus.credential), "application/json") { it.json().getLong("journeyId") })
+            assertEquals(journeyId, repeatedJourney)
+            assertEquals(index + 1, value(supervisor.fleet.overview()).buses.single { it.id == bus.id }.registeredPassengerCount)
             val id = UUID.randomUUID().toString()
             val report = multipart(mapOf("id" to id, "journeyId" to journeyId.toString(), "message" to "Report from external passenger client", "activatedAt" to Instant.now().toString()), "photo", image, "image/png")
             value(external.call("POST", "/api/v1/passenger-requests", report.bytes, report.contentType) {})
+            if (index < 3) assertTrue(value(supervisor.safety.queue()).groups.none { it.busId == bus.id })
             id
         }
         val group = value(supervisor.safety.queue()).groups.single { it.busId == bus.id }
-        assertEquals(3, group.contributors)
+        assertEquals(4, group.contributors)
         assertEquals(requests.toSet(), group.requests.map { it.id }.toSet())
         assertArrayEquals(image, value(supervisor.safety.evidence(requests.first())).bytes)
         value(supervisor.safety.approve(group.id))
@@ -91,6 +97,7 @@ class BackendIntegrationTest {
         value(supervisor.safety.close(emergency.id, "Resolved", "Attended by company"))
         assertTrue(value(supervisor.safety.queue()).emergencies.none { it.id == emergency.id })
         value(conductor.trip.close(shift))
+        assertEquals(0, value(supervisor.fleet.overview()).buses.single { it.id == bus.id }.registeredPassengerCount)
         value(conductor.auth.signOut()); value(supervisor.auth.signOut())
     }
 
