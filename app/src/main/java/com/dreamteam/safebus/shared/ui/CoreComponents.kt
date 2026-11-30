@@ -30,7 +30,7 @@ import java.time.format.FormatStyle
 }
 
 @Composable fun CorePage(@StringRes title: Int, busy: Boolean = false, failure: Failure? = null,
-    refresh: (() -> Unit)? = null, back: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    refresh: (() -> Unit)? = null, back: (() -> Unit)? = null, showLoading: Boolean = busy, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
             Row(Modifier.fillMaxWidth().heightIn(min = dimensionResource(R.dimen.core_appbar_height)).padding(horizontal = dimensionResource(R.dimen.core_small)),
@@ -46,7 +46,7 @@ import java.time.format.FormatStyle
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(dimensionResource(R.dimen.core_space)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.core_gap))) {
-            if (busy) { LinearProgressIndicator(Modifier.fillMaxWidth().testTag("coreLoading")); Text(stringResource(R.string.core_loading)) }
+            if (showLoading) { LinearProgressIndicator(Modifier.fillMaxWidth().testTag("coreLoading")); Text(stringResource(R.string.core_loading)) }
             failure?.let { FailureNotice(it) }
             content()
         }
