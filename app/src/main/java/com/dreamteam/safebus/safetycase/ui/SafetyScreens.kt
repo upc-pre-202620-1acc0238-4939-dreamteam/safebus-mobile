@@ -42,7 +42,7 @@ private data class Decision(val title: Int, val id: String, val needsText: Boole
         SafetyTab.REVIEWS -> R.string.core_reviews
     }
     CorePage(if (selectedGroup != null) R.string.ui_review_group else if (selectedAlert != null) R.string.core_emergency else title, state.busy, state.failure, refresh,
-        back = if (selectedGroup != null || selectedAlert != null) ({ selectedGroup = null; selectedAlert = null }) else null) {
+        back = if (selectedGroup != null || selectedAlert != null) ({ selectedGroup = null; selectedAlert = null }) else null, showLoading = state.showLoading) {
         if (state.value.decisionSaved) CoreNotice(stringResource(R.string.core_decision_saved), icon = R.drawable.ic_check_circle)
         when (tab) {
             SafetyTab.DRIVER_ALERTS, SafetyTab.EMERGENCIES -> {
