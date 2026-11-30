@@ -124,7 +124,7 @@ class BackendIntegrationTest {
         assertEquals(FailureKind.FORBIDDEN, (conductor.fleet.overview() as DomainResult.Error).failure.kind)
         assertEquals(Delivery.ACKNOWLEDGED, value(conductor.trip.locate(shift, Position(-12.0464, -77.0428, 8.0, Instant.now()))))
         val monitored = value(supervisor.fleet.overview()).buses.single { it.id == bus.id }
-        assertEquals(40, monitored.capacity); assertEquals("CURRENT", monitored.locationStatus); assertNull(monitored.count)
+        assertEquals(40, monitored.capacity); assertEquals("CURRENT", monitored.locationStatus); assertTrue(monitored.driverActive)
 
         val connected = CompletableDeferred<Unit>()
         val event = async { withTimeout(10_000) { supervisor.events.observe().onEach { if (it == LiveEvent.Connected) connected.complete(Unit) }.first { it == LiveEvent.Changed } } }

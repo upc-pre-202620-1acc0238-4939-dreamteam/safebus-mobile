@@ -198,11 +198,6 @@
         <item quantity="many">Capacidad: %1$d pasajeros</item>
         <item quantity="other">Capacidad: %1$d pasajeros</item>
     </plurals>
-    <plurals name="core_count_value">
-        <item quantity="one">Ocupación: %1$d pasajero</item>
-        <item quantity="many">Ocupación: %1$d pasajeros</item>
-        <item quantity="other">Ocupación: %1$d pasajeros</item>
-    </plurals>
     <plurals name="core_emergency_count">
         <item quantity="one">%1$d emergencia</item>
         <item quantity="many">%1$d emergencias</item>
@@ -216,7 +211,6 @@
     <string name="core_open_cases">%1$s · %2$s</string>
     <string name="core_open_map">Abrir ubicación en mapas</string>
     <string name="core_map_unavailable">No hay una aplicación de mapas disponible. Puede seguir consultando la lista.</string>
-    <string name="core_over_capacity">El conteo supera la capacidad registrada.</string>
     <string name="core_create_bus">Registrar bus</string>
     <string name="core_create_driver">Registrar conductor</string>
     <string name="core_create_route">Registrar ruta</string>
@@ -262,40 +256,8 @@
     <string name="core_restore_shift_missing">Este turno ya está activo, pero este dispositivo no puede recuperar su sesión. Contacte al responsable de su empresa.</string>
     <string name="core_company_not_verified">Empresa sin validación registrada</string>
     <string name="core_alert_not_delivered">El servidor rechazó un envío pendiente. No se creó esa alerta; revise su turno antes de volver a solicitar ayuda.</string>
-    <string name="core_count_time">Último conteo</string>
-    <string name="core_heartbeat_time">Última señal del contador</string>
     <string name="core_attached_count">Evidencias adicionales: %1$d</string>
     <string name="core_coordinates">Ubicación: %1$.5f, %2$.5f</string>
-    <string name="extra_sources">Fuentes de conteo</string>
-    <string name="extra_occupancy">Ocupación del bus</string>
-    <string name="extra_source_label">Nombre del contador (hasta 60 caracteres)</string>
-    <string name="extra_register_source">Registrar contador</string>
-    <string name="extra_rotate_source">Renovar clave</string>
-    <string name="extra_revoke_source">Revocar contador</string>
-    <string name="extra_source_ref">Contador %1$d</string>
-    <string name="extra_key_once">Esta clave se muestra una sola vez. Guárdela en el contador autorizado.</string>
-    <string name="extra_hide_key">Ocultar clave</string>
-    <string name="extra_source_confirm">La clave anterior dejará de funcionar. Confirme el cambio para este contador.</string>
-    <string name="extra_counter">Abrir contador manual</string>
-    <string name="extra_counter_title">Contador autorizado</string>
-    <string name="extra_counter_help">Cada entrada o salida modifica el conteo real del bus. Utilice este modo solo como fuente autorizada; no lo opere al mismo tiempo que un sensor automático.</string>
-    <string name="extra_device_key">Clave del contador</string>
-    <string name="extra_sequence">Secuencia del evento</string>
-    <string name="extra_empty_confirm">Confirmo que el bus está vacío y comienza su turno</string>
-    <string name="extra_initialize">Inicializar en cero</string>
-    <string name="extra_entry">Registrar una entrada</string>
-    <string name="extra_exit">Registrar una salida</string>
-    <string name="extra_heartbeat">Comprobar conexión del contador</string>
-    <string name="extra_auto_heartbeat">Mantener conexión mientras esta pantalla está abierta</string>
-    <string name="extra_counter_pending">Hay un evento pendiente. Reenvíelo con su identificador y hora originales antes de registrar otro.</string>
-    <string name="extra_retry_count">Reintentar evento pendiente</string>
-    <string name="extra_expected_sequence">El servidor espera la secuencia %1$d. Recupere primero los eventos faltantes del contador.</string>
-    <string name="extra_next_sequence">Siguiente secuencia: %1$d</string>
-    <string name="extra_counter_unavailable">El bus necesita un turno activo para registrar conteos.</string>
-    <string name="extra_no_sources">Este bus no tiene fuentes de conteo registradas.</string>
-    <string name="extra_source_revoked">Revocado</string>
-    <string name="extra_source_error">No se pudo completar el cambio del contador. Revise el bus, la fuente activa y los permisos.</string>
-    <string name="extra_count_error">El conteo no fue aceptado. Revise la inicialización, la secuencia y que la salida no reduzca el total por debajo de cero.</string>
     <string name="extra_health">Comprobar servicio</string>
     <string name="extra_health_up">El servicio está disponible.</string>
     <string name="extra_contact">Contactar a SafeBus</string>
@@ -331,6 +293,10 @@
     <string name="core_profile_loading">Cargando tu nombre…</string>
     <string name="core_profile_unavailable">No se pudo cargar tu nombre.</string>
     <string name="core_profile_retry">Reintentar cargar nombre</string>
+    <string name="fleet_driver_active">Conductor con turno activo</string>
+    <string name="fleet_driver_inactive">Sin turno de conductor activo</string>
+    <string name="fleet_no_emergencies">Sin emergencias activas</string>
+    <plurals name="fleet_active_emergencies"><item quantity="one">%d emergencia activa</item><item quantity="many">%d emergencias activas</item><item quantity="other">%d emergencias activas</item></plurals>
 </resources>
 
 

@@ -177,17 +177,15 @@ class FleetScreensTest {
         assertEquals(listOf(bus), state.value.overview?.buses)
     }
     private fun locatedBus() = FleetBus(1, "ABC-123", true, null, null, null, null, "AVAILABLE",
-        Position(-12.0464, -77.0428, 5.0, Instant.EPOCH), "UNAVAILABLE", "NOT_INITIALIZED", null, null, 0, 0)
+        Position(-12.0464, -77.0428, 5.0, Instant.EPOCH), 0, 0)
     @Test fun fleetUsesIndependentPluralsForPassengersEmergenciesAndReviews() {
-        val bus = mutableStateOf(FleetBus(1, "ABC-123", true, 1, null, null, null, "UNAVAILABLE", null, "AVAILABLE", null, 1, null, 1, 2))
+        val bus = mutableStateOf(FleetBus(1, "ABC-123", true, 1, null, null, null, "UNAVAILABLE", null, 1, 2))
         compose.setContent { CoreTheme { FleetScreen(ScreenState(FleetState(FleetOverview(listOf(bus.value), Instant.EPOCH))), {}) } }
         compose.onNodeWithTag("busDetails:1").performScrollTo().performClick()
         compose.onNodeWithText("Capacity: 1 passenger").assertExists()
-        compose.onNodeWithText("Occupancy: 1 passenger").assertExists()
         compose.onNodeWithText("1 emergency · 2 pending reviews").assertExists()
-        compose.runOnIdle { bus.value = bus.value.copy(capacity = 40, count = 0, emergencyCount = 2, pendingGroups = 1) }
+        compose.runOnIdle { bus.value = bus.value.copy(capacity = 40, emergencyCount = 2, pendingGroups = 1) }
         compose.onNodeWithText("Capacity: 40 passengers").assertExists()
-        compose.onNodeWithText("Occupancy: 0 passengers").assertExists()
         compose.onNodeWithText("2 emergencies · 1 pending review").assertExists()
     }
     @Test fun invalidAssignmentShowsFeedbackAndDoesNotSubmit() {
@@ -198,7 +196,7 @@ class FleetScreensTest {
         assertEquals(0, writes)
     }
     @Test fun unavailableLocationHasNoMapActionAndFleetCanBeSearched() {
-        val bus = FleetBus(1, "ABC-123", true, null, null, null, null, "UNAVAILABLE", null, "UNAVAILABLE", "NOT_INITIALIZED", null, null, 0, 0)
+        val bus = FleetBus(1, "ABC-123", true, null, null, null, null, "UNAVAILABLE", null, 0, 0)
         compose.setContent { CoreTheme { FleetScreen(ScreenState(FleetState(FleetOverview(listOf(bus), Instant.EPOCH))), {}) } }
         compose.onNodeWithText("ABC-123").assertExists()
         compose.onNodeWithTag("map:1").assertDoesNotExist()

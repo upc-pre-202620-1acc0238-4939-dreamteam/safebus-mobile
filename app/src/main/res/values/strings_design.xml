@@ -18,12 +18,7 @@
     <string name="ui_current">Current</string>
     <string name="ui_stale">Stale</string>
     <string name="ui_unavailable">Unavailable</string>
-    <string name="ui_over_capacity">Over capacity</string>
     <string name="ui_fleet_search">Search plate, route or driver</string>
-    <plurals name="ui_occupancy_ratio">
-        <item quantity="one">%1$d of %2$d passenger</item>
-        <item quantity="other">%1$d of %2$d passengers</item>
-    </plurals>
     <string name="ui_bus_details">Bus details</string>
     <string name="ui_view_details">View details</string>
     <string name="ui_map_fallback">An in-app map is unavailable. Recorded locations remain available in the list and your map application.</string>

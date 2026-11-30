@@ -197,10 +197,6 @@
         <item quantity="one">Capacity: %1$d passenger</item>
         <item quantity="other">Capacity: %1$d passengers</item>
     </plurals>
-    <plurals name="core_count_value">
-        <item quantity="one">Occupancy: %1$d passenger</item>
-        <item quantity="other">Occupancy: %1$d passengers</item>
-    </plurals>
     <plurals name="core_emergency_count">
         <item quantity="one">%1$d emergency</item>
         <item quantity="other">%1$d emergencies</item>
@@ -212,7 +208,6 @@
     <string name="core_open_cases">%1$s · %2$s</string>
     <string name="core_open_map">Open location in maps</string>
     <string name="core_map_unavailable">No map application is available. You can continue using the list.</string>
-    <string name="core_over_capacity">The count exceeds the registered capacity.</string>
     <string name="core_create_bus">Register bus</string>
     <string name="core_create_driver">Register driver</string>
     <string name="core_create_route">Register route</string>
@@ -258,40 +253,8 @@
     <string name="core_restore_shift_missing">This shift is already active, but this device cannot recover its session. Contact your company representative.</string>
     <string name="core_company_not_verified">Company validation not recorded</string>
     <string name="core_alert_not_delivered">The server rejected a pending delivery. That alert was not created; check your shift before requesting help again.</string>
-    <string name="core_count_time">Last count</string>
-    <string name="core_heartbeat_time">Last counter signal</string>
     <string name="core_attached_count">Additional evidence: %1$d</string>
     <string name="core_coordinates">Location: %1$.5f, %2$.5f</string>
-    <string name="extra_sources">Counting sources</string>
-    <string name="extra_occupancy">Bus occupancy</string>
-    <string name="extra_source_label">Counter name (up to 60 characters)</string>
-    <string name="extra_register_source">Register counter</string>
-    <string name="extra_rotate_source">Renew key</string>
-    <string name="extra_revoke_source">Revoke counter</string>
-    <string name="extra_source_ref">Counter %1$d</string>
-    <string name="extra_key_once">This key is shown only once. Save it on the authorized counter.</string>
-    <string name="extra_hide_key">Hide key</string>
-    <string name="extra_source_confirm">The previous key will stop working. Confirm the change for this counter.</string>
-    <string name="extra_counter">Open manual counter</string>
-    <string name="extra_counter_title">Authorized counter</string>
-    <string name="extra_counter_help">Each entry or exit changes the actual bus count. Use this mode only as an authorized source; do not operate it alongside an automatic sensor.</string>
-    <string name="extra_device_key">Counter key</string>
-    <string name="extra_sequence">Event sequence</string>
-    <string name="extra_empty_confirm">I confirm that the bus is empty and starting its shift</string>
-    <string name="extra_initialize">Initialize at zero</string>
-    <string name="extra_entry">Record an entry</string>
-    <string name="extra_exit">Record an exit</string>
-    <string name="extra_heartbeat">Check counter connection</string>
-    <string name="extra_auto_heartbeat">Keep connection active while this screen is open</string>
-    <string name="extra_counter_pending">An event is pending. Resend it with its original identifier and time before recording another.</string>
-    <string name="extra_retry_count">Retry pending event</string>
-    <string name="extra_expected_sequence">The server expects sequence %1$d. Recover missing counter events first.</string>
-    <string name="extra_next_sequence">Next sequence: %1$d</string>
-    <string name="extra_counter_unavailable">The bus needs an active shift to record counts.</string>
-    <string name="extra_no_sources">This bus has no registered counting sources.</string>
-    <string name="extra_source_revoked">Revoked</string>
-    <string name="extra_source_error">Unable to complete the counter change. Check the bus, active source and permissions.</string>
-    <string name="extra_count_error">The count was not accepted. Check initialization, sequence and that an exit does not reduce the total below zero.</string>
     <string name="extra_health">Check service</string>
     <string name="extra_health_up">The service is available.</string>
     <string name="extra_contact">Contact SafeBus</string>
@@ -327,6 +290,10 @@
     <string name="core_profile_loading">Loading your name…</string>
     <string name="core_profile_unavailable">Your name could not be loaded.</string>
     <string name="core_profile_retry">Retry loading name</string>
+    <string name="fleet_driver_active">Driver on active shift</string>
+    <string name="fleet_driver_inactive">No active driver shift</string>
+    <string name="fleet_no_emergencies">No active emergencies</string>
+    <plurals name="fleet_active_emergencies"><item quantity="one">%d active emergency</item><item quantity="other">%d active emergencies</item></plurals>
 </resources>
 
 

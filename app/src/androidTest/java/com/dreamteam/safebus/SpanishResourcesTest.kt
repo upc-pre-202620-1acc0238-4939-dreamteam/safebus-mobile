@@ -16,7 +16,6 @@ class SpanishResourcesTest {
                 val spanish = language.startsWith("es")
                 val passenger = if (spanish) { if (count == 1) "pasajero" else "pasajeros" } else { if (count == 1) "passenger" else "passengers" }
                 assertEquals("${if (spanish) "Capacidad" else "Capacity"}: $count $passenger", resources.getQuantityString(R.plurals.core_capacity_value, count, count))
-                assertEquals("${if (spanish) "Ocupación" else "Occupancy"}: $count $passenger", resources.getQuantityString(R.plurals.core_count_value, count, count))
                 val emergency = if (spanish) { if (count == 1) "emergencia" else "emergencias" } else { if (count == 1) "emergency" else "emergencies" }
                 assertEquals("$count $emergency", resources.getQuantityString(R.plurals.core_emergency_count, count, count))
                 val review = if (spanish) { if (count == 1) "revisión pendiente" else "revisiones pendientes" } else { if (count == 1) "pending review" else "pending reviews" }

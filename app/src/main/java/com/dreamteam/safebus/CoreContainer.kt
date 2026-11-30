@@ -18,8 +18,6 @@ import com.dreamteam.safebus.trip.data.*
 import com.dreamteam.safebus.trip.domain.ActiveShift
 import com.dreamteam.safebus.trip.domain.Position
 import com.dreamteam.safebus.trip.ui.TripViewModel
-import com.dreamteam.safebus.trip.ui.CountingViewModel
-import com.dreamteam.safebus.trip.ui.CounterViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -86,18 +84,6 @@ class AccountScope(val session: Session, endpoint: String, localHttp: Boolean, s
         com.dreamteam.safebus.fleet.ui.DriverProfileViewModel(com.dreamteam.safebus.fleet.data.RemoteDriverProfileRepository(api))
     }
     val syncModel = models.model("sync") { SyncViewModel(outbox::count, outbox::flush) }
-    private val counting = RemoteCountingRepository(api)
-    private val counterService = HttpCounterService(endpoint, localHttp, { session.role == Role.SUPERVISOR && token() != null }, engine)
-    private val counterStore = store
-    fun countingModel(busId: Long): CountingViewModel {
-        require(session.role == Role.SUPERVISOR && busId > 0)
-        return models.model("counting:$busId") { CountingViewModel(counting, busId) }
-    }
-    fun counterModel(busId: Long, shiftId: Long, sourceId: Long): CounterViewModel {
-        require(session.role == Role.SUPERVISOR && busId > 0 && shiftId > 0 && sourceId > 0)
-        return models.model("counter:$busId:$shiftId:$sourceId") { CounterViewModel(DurableCounterRepository(counterService, counterStore, "$owner:source:$sourceId", busId, shiftId), busId, shiftId) }
-    }
-
     fun setShift(value: ActiveShift?) {
         if (mutableShift.value == value) return
         stopTracking(); mutableShift.value = value

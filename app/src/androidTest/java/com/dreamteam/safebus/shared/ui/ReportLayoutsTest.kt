@@ -56,7 +56,7 @@ class ReportLayoutsTest {
         capture("shift")
     }
     @Test fun fleetKeepsOccupancyAndLocationIndependent() {
-        val bus = FleetBus(1, "ABC-123", true, 40, 1, "Route 301", "Ana Perez", "STALE", Position(-12.04, -77.03, 5.0, Instant.EPOCH), "AVAILABLE", null, 28, null, 1, 1)
+        val bus = FleetBus(1, "ABC-123", true, 40, 1, "Route 301", "Ana Perez", "STALE", Position(-12.04, -77.03, 5.0, Instant.EPOCH), 1, 1)
         show { FleetScreen(ScreenState(FleetState(FleetOverview(listOf(bus), Instant.EPOCH))), {}) }
         compose.onNodeWithText("28 of 40 passengers").assertExists()
         compose.onNodeWithText("Last known data").assertExists()

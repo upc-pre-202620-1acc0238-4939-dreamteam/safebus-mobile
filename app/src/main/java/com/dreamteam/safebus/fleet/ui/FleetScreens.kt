@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.dreamteam.safebus.R
@@ -26,7 +25,7 @@ import com.dreamteam.safebus.shared.ui.*
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-@Composable fun FleetScreen(state: ScreenState<FleetState>, refresh: () -> Unit, sources: ((FleetBus) -> Unit)? = null) {
+@Composable fun FleetScreen(state: ScreenState<FleetState>, refresh: () -> Unit) {
     val context = LocalContext.current
     var search by remember { mutableStateOf("") }
     var mapMissing by remember { mutableStateOf(false) }
@@ -42,7 +41,7 @@ import java.time.ZoneId
         }
         CoreField(R.string.ui_fleet_search, search, { search = it }, "fleetSearch")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.core_small))) {
-            listOf(R.string.ui_all, R.string.ui_current, R.string.ui_stale, R.string.ui_unavailable, R.string.ui_over_capacity).forEach { option ->
+            listOf(R.string.ui_all, R.string.ui_current, R.string.ui_stale, R.string.ui_unavailable).forEach { option ->
                 FilterChip(filter == option, { filter = option }, { Text(stringResource(option)) },
                     Modifier.heightIn(min = dimensionResource(R.dimen.core_secondary_height)).testTag("fleetFilter:$option"))
             }
@@ -56,7 +55,6 @@ import java.time.ZoneId
                     R.string.ui_current -> bus.locationStatus in setOf("CURRENT", "AVAILABLE")
                     R.string.ui_stale -> bus.locationStatus == "STALE"
                     R.string.ui_unavailable -> bus.position == null || bus.locationStatus == "UNAVAILABLE"
-                    R.string.ui_over_capacity -> bus.load == "OVER_CAPACITY"
                     else -> true
                 }
             }
@@ -68,14 +66,7 @@ import java.time.ZoneId
                 }
                 bus.route?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                 bus.driver?.let { Text(stringResource(R.string.core_driver_name, it)) }
-                StateLabel(bus.locationStatus)
-                bus.position?.let { TimeLabel(it.capturedAt) }
-                if (bus.count != null && bus.capacity != null) {
-                    Text(pluralStringResource(R.plurals.ui_occupancy_ratio, bus.capacity, bus.count, bus.capacity))
-                    LinearProgressIndicator(progress = { (bus.count.toFloat() / bus.capacity).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.outlineVariant,
-                        color = if (bus.load == "OVER_CAPACITY") colorResource(R.color.core_pending) else MaterialTheme.colorScheme.secondary)
-                } else StateLabel(bus.occupancyStatus)
-                if (bus.load == "OVER_CAPACITY") CoreNotice(stringResource(R.string.core_over_capacity), icon = R.drawable.ic_groups)
+                FleetBusStatus(bus)
                 Text(stringResource(R.string.core_open_cases,
                     pluralStringResource(R.plurals.core_emergency_count, bus.emergencyCount, bus.emergencyCount),
                     pluralStringResource(R.plurals.core_pending_reviews, bus.pendingGroups, bus.pendingGroups)), style = MaterialTheme.typography.bodyMedium)
@@ -88,15 +79,13 @@ import java.time.ZoneId
                     Text(stringResource(R.string.core_bus_reference, bus.id))
                     Text(stringResource(if (bus.enabled) R.string.core_enabled else R.string.core_disabled))
                     bus.capacity?.let { Text(pluralStringResource(R.plurals.core_capacity_value, it, it)) }
-                    StateLabel(bus.occupancyStatus)
-                    bus.count?.let { Text(pluralStringResource(R.plurals.core_count_value, it, it)) }
-                    bus.lastCountAt?.let { Text(stringResource(R.string.core_count_time)); TimeLabel(it) }
-                    bus.lastHeartbeatAt?.let { Text(stringResource(R.string.core_heartbeat_time)); TimeLabel(it) }
+                    Text(stringResource(R.string.core_location))
+                    StateLabel(bus.locationStatus)
+                    bus.position?.let { TimeLabel(it.capturedAt) }
                     bus.groups.forEach { group ->
                         StateLabel(group.status); Text(stringResource(R.string.core_contributors, group.contributors))
                         if (group.attached > 0) Text(stringResource(R.string.core_attached_count, group.attached))
                     }
-                    if (sources != null) CoreButton(R.string.extra_sources, "sources:${bus.id}", secondary = true) { sources(bus) }
                 }
                 if (map || selected == bus.id) bus.position?.let { position ->
                     Text(stringResource(R.string.core_coordinates, position.latitude, position.longitude), style = MaterialTheme.typography.bodySmall)

@@ -8,17 +8,15 @@ import org.json.JSONObject
 import java.time.Instant
 
 fun JSONObject.toFleetBus(): FleetBus {
-    val location = getJSONObject("location"); val occupancy = getJSONObject("occupancy")
+    val location = getJSONObject("location")
     val latitude = location.optionalDouble("latitude"); val longitude = location.optionalDouble("longitude")
     val accuracy = location.optionalDouble("accuracyMeters"); val captured = location.optionalString("capturedAt")
     val position = if (latitude != null && longitude != null && accuracy != null && captured != null)
         Position(latitude, longitude, accuracy, Instant.parse(captured)) else null
     return FleetBus(getLong("busId"), getString("plate"), getBoolean("enabled"), optionalInt("capacity"),
         optJSONObject("shift")?.optionalLong("shiftId"), optJSONObject("route")?.optionalString("name"), optJSONObject("driver")?.optionalString("fullName"),
-        location.getString("status"), position, occupancy.getString("status"), occupancy.optionalString("reason"),
-        occupancy.optionalInt("count"), occupancy.optionalString("load"), getJSONArray("emergencies").length(),
+        location.getString("status"), position, getJSONArray("emergencies").length(),
         objects("passengerGroups").count { it.getString("status") == "AWAITING_APPROVAL" },
-        occupancy.optionalString("lastCountAt")?.let(Instant::parse), occupancy.optionalString("lastHeartbeatAt")?.let(Instant::parse),
         objects("passengerGroups").map { GroupCount(it.getString("status"), it.getInt("requestCount"), it.getInt("attachedCount")) })
 }
 

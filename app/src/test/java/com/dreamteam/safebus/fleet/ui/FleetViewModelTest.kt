@@ -8,6 +8,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FleetViewModelTest {
+    @Test fun updatesActiveShiftAndEmergenciesAndClearsStaleInformationOnFailure() {
+        val bus = FleetBus(23, "AHF-706", true, 30, 7, "Route", "Carlos", "CURRENT", null, 1, 0)
+        var result: DomainResult<FleetOverview> = DomainResult.Success(FleetOverview(listOf(bus), Instant.EPOCH))
+        var writes = 0
+        val model = FleetViewModel(object : FleetRepository {
+            override suspend fun overview() = result
+            override suspend fun save(change: FleetChange): DomainResult<ProvisionReceipt> { writes++; return DomainResult.Success(ProvisionReceipt(1)) }
+        }, Dispatchers.Unconfined)
+        model.refresh()
+        assertTrue(model.state.value.value.overview!!.buses.single().driverActive)
+        result = DomainResult.Success(FleetOverview(listOf(bus.copy(shiftId = null, emergencyCount = 0)), Instant.now()))
+        model.refresh()
+        assertFalse(model.state.value.value.overview!!.buses.single().driverActive)
+        assertEquals(0, model.state.value.value.overview!!.buses.single().emergencyCount)
+        result = DomainResult.Error(Failure(FailureKind.NETWORK))
+        model.refresh()
+        assertNull(model.state.value.value.overview)
+        assertEquals(FailureKind.NETWORK, model.state.value.failure?.kind)
+        assertEquals(0, writes)
+        result = DomainResult.Success(FleetOverview(listOf(bus), Instant.now()))
+        model.refresh()
+        assertNull(model.state.value.failure)
+        assertEquals(bus, model.state.value.value.overview!!.buses.single())
+    }
     @Test fun refreshDoesNotEraseSaveOutcomeBeforeUserAcknowledgesIt() {
         var writes = 0
         var reject = true

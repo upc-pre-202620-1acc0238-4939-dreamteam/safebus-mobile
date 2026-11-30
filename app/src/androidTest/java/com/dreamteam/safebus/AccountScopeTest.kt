@@ -55,8 +55,6 @@ class AccountScopeTest {
             val account = AccountScope(session, "https://example.com", false, store, HttpEngine { error("No implicit requests") }, { "private" }, {})
             account.setShift(ActiveShift(1, 1, 1, Instant.now()))
             assertNotNull(account.tracker)
-            assertThrows(IllegalArgumentException::class.java) { account.countingModel(1) }
-            assertThrows(IllegalArgumentException::class.java) { account.counterModel(1, 1, 1) }
             assertThrows(IllegalArgumentException::class.java) {
                 AccountScope(session.copy(role = Role.PASSENGER, companyId = null), "https://example.com", false, store, HttpEngine { error("No implicit requests") }, { "private" }, {})
             }

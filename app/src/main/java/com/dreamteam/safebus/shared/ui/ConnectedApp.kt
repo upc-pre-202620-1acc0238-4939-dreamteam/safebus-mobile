@@ -26,7 +26,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.dreamteam.safebus.*
 import com.dreamteam.safebus.R
 import com.dreamteam.safebus.fleet.ui.*
-import com.dreamteam.safebus.fleet.domain.FleetBus
 import com.dreamteam.safebus.fleet.domain.DriverProfile
 import com.dreamteam.safebus.iam.domain.Role
 import com.dreamteam.safebus.iam.ui.AccessScreen
@@ -35,8 +34,6 @@ import com.dreamteam.safebus.safetycase.ui.*
 import com.dreamteam.safebus.shared.data.LocationTrackingService
 import com.dreamteam.safebus.shared.data.isLocalServer
 import com.dreamteam.safebus.trip.ui.TripScreen
-import com.dreamteam.safebus.trip.ui.CountingScreen
-import com.dreamteam.safebus.trip.ui.CounterScreen
 import kotlinx.coroutines.delay
 
 enum class Destination(val label: Int, val icon: Int) {
@@ -131,7 +128,6 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
 @Composable private fun AccountWorkspace(application: SafeBusApplication, account: AccountScope, lifecycle: Lifecycle, language: String, onLanguage: (String) -> Unit, signOut: () -> Unit) {
     val tabs = destinations(account.session.role)
     var tab by rememberSaveable { mutableStateOf(tabs.first()) }
-    var selectedBus by remember { mutableStateOf<FleetBus?>(null) }
     var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     var connected by remember { mutableStateOf(false) }
     val trip by account.tripModel.state.collectAsState()
@@ -193,13 +189,12 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
     LaunchedEffect(foreground, tab) {
         if (foreground) while (true) {
             account.syncModel.retry()
-            delay(15_000)
+            delay(if (account.session.role == Role.SUPERVISOR) 5_000 else 15_000)
+            if (account.session.role == Role.SUPERVISOR && tab != Destination.FLEET) account.fleetModel.refresh()
             if (tab != Destination.SHIFT) refresh()
         }
     }
-    BackHandler(selectedBus != null || tab != tabs.first()) {
-        if (selectedBus != null) selectedBus = null else tab = tabs.first()
-    }
+    BackHandler(tab != tabs.first()) { tab = tabs.first() }
     Scaffold(bottomBar = {
         Column {
             if (account.session.role == Role.DRIVER && shift != null) {
@@ -216,7 +211,7 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
                     Destination.REVIEWS -> safety.value.queue?.groups?.size ?: 0
                     else -> 0
                 }
-                NavigationBarItem(selected = tab == destination, onClick = { tab = destination; selectedBus = null; account.safetyModel.clearEvidence() },
+                NavigationBarItem(selected = tab == destination, onClick = { tab = destination; account.safetyModel.clearEvidence() },
                     modifier = Modifier.testTag("nav:${destination.name}"),
                     icon = { BadgedBox(badge = { if (badgeCount > 0) Badge(containerColor = colorResource(if (destination == Destination.REVIEWS) R.color.core_pending else R.color.core_emergency),
                         contentColor = colorResource(if (destination == Destination.REVIEWS) R.color.core_text else R.color.core_white)) { Text(badgeCount.toString()) } }) { CoreIcon(destination.icon) } },
@@ -232,9 +227,8 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
             sync.failure?.let { FailureNotice(it) }
             Box(Modifier.weight(1f)) {
                 when {
-                    selectedBus != null -> CountingWorkspace(account, selectedBus!!, foreground) { selectedBus = null }
                     tab == Destination.SHIFT -> TripScreen(trip, tracking, account.tripModel::refresh, account.tripModel::activate, account.tripModel::close, requestPermission)
-                    tab == Destination.FLEET -> FleetScreen(fleet, account.fleetModel::refresh) { selectedBus = it }
+                    tab == Destination.FLEET -> FleetScreen(fleet, account.fleetModel::refresh)
                     tab == Destination.ASSIGNMENTS -> ProvisionScreen(fleet, account.fleetModel::save, account.fleetModel::clearReceipt, catalog, account.catalogModel::refresh)
                     tab == Destination.ACCOUNT -> {
                         val profile by account.driverProfileModel.state.collectAsState()
@@ -258,23 +252,6 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
             }
         }
     }
-}
-
-@Composable private fun CountingWorkspace(account: AccountScope, bus: FleetBus, foreground: Boolean, back: () -> Unit) {
-    val model = remember(account, bus.id) { account.countingModel(bus.id) }
-    val state by model.state.collectAsState()
-    val sourceId = state.value.sources.firstOrNull { it.status == "ACTIVE" }?.id
-    var counter by remember(bus.id) { mutableStateOf(false) }
-    LaunchedEffect(model, counter) { if (!counter) model.refresh() }
-    DisposableEffect(model) { onDispose { model.clearCredential() } }
-    BackHandler(counter) { counter = false }
-    if (counter && bus.shiftId != null && sourceId != null) {
-        val device = remember(account, bus.id, bus.shiftId, sourceId) { account.counterModel(bus.id, bus.shiftId, sourceId) }
-        val deviceState by device.state.collectAsState()
-        LaunchedEffect(device) { device.restore() }
-        CounterScreen(deviceState, foreground, device::send, device::retry, device::heartbeat) { counter = false }
-    } else CountingScreen(state, model::refresh, model::register, model::rotate, model::revoke, model::clearCredential,
-        if (bus.shiftId != null && sourceId != null) { { model.clearCredential(); counter = true } } else null, back)
 }
 
 @Composable internal fun AccountScreen(role: Role, user: String, endpoint: String = "", sync: ScreenState<Int?>, retry: () -> Unit, signOut: () -> Unit, language: String, onLanguage: (String) -> Unit,
