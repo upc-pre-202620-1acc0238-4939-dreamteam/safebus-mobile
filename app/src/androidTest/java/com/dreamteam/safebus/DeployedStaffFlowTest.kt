@@ -37,7 +37,10 @@ class DeployedStaffFlowTest {
     }
 
     private fun field(name: String, value: String) {
-        compose.onNodeWithTag("provision:$name").performScrollTo().performTextReplacement(value)
+        if (name in setOf("driver", "bus", "route")) {
+            click("provision:$name", true)
+            click("provision:$name:option:$value", true)
+        } else compose.onNodeWithTag("provision:$name").performScrollTo().performTextReplacement(value)
     }
 
     private fun selectForm(title: String) {
@@ -89,6 +92,13 @@ class DeployedStaffFlowTest {
         assumeTrue("Requires local integration or an explicitly enabled deployed run with a manually signed-in supervisor", local || args.getString("deployedStaff") == "true")
         assumeTrue("Run before 23:45 in the emulator time zone", LocalTime.now() < LocalTime.of(23, 45))
         val application = compose.activity.application as SafeBusApplication
+        if (local && application.endpoint != "http://10.0.2.2:8080") {
+            await("welcomeLogin")
+            click("language:en", true)
+            compose.onNodeWithText("Server connection").performScrollTo().performClick()
+            compose.onNodeWithTag("apiEndpoint").performScrollTo().performTextReplacement("http://10.0.2.2:8080")
+            click("saveEndpoint", true)
+        }
         assertEquals(if (local) "http://10.0.2.2:8080" else "https://safebus-api-production-cb4d.up.railway.app", application.endpoint.trimEnd('/'))
         if (local) {
             click("welcomeLogin", true)

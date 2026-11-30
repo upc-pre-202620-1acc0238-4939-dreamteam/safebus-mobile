@@ -136,6 +136,7 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
     val trip by account.tripModel.state.collectAsState()
     val safety by account.safetyModel.state.collectAsState()
     val fleet by account.fleetModel.state.collectAsState()
+    val catalog by account.catalogModel.state.collectAsState()
     val panic by account.panicModel.state.collectAsState()
     val sync by account.syncModel.state.collectAsState()
     val tracking by account.tracking.collectAsState()
@@ -233,7 +234,7 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
                     selectedBus != null -> CountingWorkspace(account, selectedBus!!, foreground) { selectedBus = null }
                     tab == Destination.SHIFT -> TripScreen(trip, tracking, account.tripModel::refresh, account.tripModel::activate, account.tripModel::close, requestPermission)
                     tab == Destination.FLEET -> FleetScreen(fleet, account.fleetModel::refresh) { selectedBus = it }
-                    tab == Destination.ASSIGNMENTS -> ProvisionScreen(fleet, account.fleetModel::save, account.fleetModel::clearReceipt)
+                    tab == Destination.ASSIGNMENTS -> ProvisionScreen(fleet, account.fleetModel::save, account.fleetModel::clearReceipt, catalog, account.catalogModel::refresh)
                     tab == Destination.ACCOUNT -> AccountScreen(account.session.role, account.session.userId, application.endpoint, sync, account.syncModel::retry, signOut, language, onLanguage)
                     else -> {
                         val mode = when (tab) {

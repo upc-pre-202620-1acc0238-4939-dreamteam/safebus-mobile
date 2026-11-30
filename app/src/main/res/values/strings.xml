@@ -233,7 +233,7 @@
     <string name="core_save">Save to server</string>
     <string name="core_saved_id">Record confirmed. Identifier: %1$d</string>
     <string name="core_credential">Generated QR credential</string>
-    <string name="core_catalog_note">Enter the driver, bus and route identifiers confirmed by your company.</string>
+    <string name="core_catalog_note">Select the driver, bus and route registered by your company.</string>
     <string name="core_enabled">Enabled</string>
     <string name="core_disabled">Disabled</string>
     <string name="core_tracking_channel">Journey tracking</string>
@@ -318,6 +318,12 @@
     <string name="core_diagnostics_server">Server: %1$s</string>
     <string name="core_diagnostics_environment_local">Local Development Server</string>
     <string name="core_diagnostics_environment_remote">Cloud Production Server</string>
+    <string name="catalog_choose">Choose a resource</string>
+    <string name="catalog_option">%1$s · ID %2$d</string>
+    <string name="catalog_empty">No resources available. Register one and refresh the list.</string>
+    <string name="catalog_refresh">Refresh resource lists</string>
+    <string name="catalog_unavailable">Unable to load the drivers, buses and routes. Try again. If the problem continues, contact your administrator.</string>
+    <string name="catalog_disabled">Disabled</string>
 </resources>
 
 

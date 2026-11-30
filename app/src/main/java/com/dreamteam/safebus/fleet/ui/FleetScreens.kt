@@ -115,7 +115,9 @@ enum class ProvisionForm(val title: Int) {
     ASSIGNMENT(R.string.core_create_assignment), CAPACITY(R.string.core_update_capacity)
 }
 
-@Composable fun ProvisionScreen(state: ScreenState<FleetState>, save: (FleetChange) -> Unit, clear: () -> Unit) {
+@Composable fun ProvisionScreen(state: ScreenState<FleetState>, save: (FleetChange) -> Unit, clear: () -> Unit,
+    catalog: ScreenState<FleetCatalog?> = ScreenState(null), refreshCatalog: () -> Unit = {}) {
+    LaunchedEffect(state.value.receipt) { refreshCatalog() }
     var form by remember { mutableStateOf(ProvisionForm.ASSIGNMENT) }
     var fields by rememberSaveable(form) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var step by rememberSaveable(form) { mutableIntStateOf(0) }
@@ -130,6 +132,14 @@ enum class ProvisionForm(val title: Int) {
         }
     }
     val zone = ZoneId.systemDefault()
+    fun options(key: String) = when (key) {
+        "driver" -> catalog.value?.drivers
+        "bus" -> catalog.value?.buses
+        "route" -> catalog.value?.routes
+        else -> null
+    }.orEmpty()
+    fun selected(key: String) = options(key).any { it.id.toString() == fields[key] && it.enabled }
+    val catalogReady = catalog.value != null && !catalog.busy && catalog.failure == null
     CorePage(R.string.core_assignments, state.busy, state.failure) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.core_small))) {
             ProvisionForm.entries.forEach { option -> FilterChip(form == option, { form = option; clear() },
@@ -137,6 +147,14 @@ enum class ProvisionForm(val title: Int) {
         }
         Text(stringResource(form.title), style = MaterialTheme.typography.titleLarge)
         if (form == ProvisionForm.ASSIGNMENT) { StepIndicator(step, 5); CoreNotice(stringResource(R.string.core_catalog_note)) }
+        if (form in setOf(ProvisionForm.ASSIGNMENT, ProvisionForm.CAPACITY)) {
+            if (catalog.busy) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("catalogLoading"))
+            catalog.failure?.let {
+                FailureNotice(it)
+                CoreNotice(stringResource(R.string.catalog_unavailable), Modifier.testTag("catalogError"))
+            }
+            CoreButton(R.string.catalog_refresh, "catalogRefresh", !catalog.busy && !state.busy, secondary = true, action = refreshCatalog)
+        }
         if (invalid) {
             if (form == ProvisionForm.ASSIGNMENT && step == 3) CoreNotice(stringResource(R.string.ui_assignment_dates_invalid), Modifier.testTag("assignmentDateError"))
             else FailureNotice(Failure(FailureKind.VALIDATION))
@@ -160,17 +178,19 @@ enum class ProvisionForm(val title: Int) {
                 val change: (String) -> Unit = { fields = fields + (key to it); invalid = false; saved = false }
                 if (form == ProvisionForm.ASSIGNMENT && key in setOf("start", "end"))
                     DateTimeField(label, fields[key].orEmpty(), change, "provision:$key", enabled = !state.busy)
+                else if ((form == ProvisionForm.ASSIGNMENT && key in setOf("driver", "bus", "route")) || (form == ProvisionForm.CAPACITY && key == "bus"))
+                    CatalogField(label, fields[key], options(key), change, "provision:$key", catalogReady && !state.busy)
                 else CoreField(label, fields[key].orEmpty(), change, "provision:$key", password = key == "password", enabled = !state.busy)
             }
             if (form == ProvisionForm.ASSIGNMENT && step == 4) labels.forEach { (key, label) ->
                 Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
-                Text(if (key in setOf("start", "end")) dateTimeLabel(fields[key].orEmpty()) else fields[key].orEmpty())
+                Text(if (key in setOf("start", "end")) dateTimeLabel(fields[key].orEmpty()) else options(key).firstOrNull { it.id.toString() == fields[key] }?.let { stringResource(R.string.catalog_option, it.name, it.id) }.orEmpty())
             }
         }
         if (form == ProvisionForm.ASSIGNMENT) Text(stringResource(R.string.core_time_zone, zone.id))
         if (form == ProvisionForm.ASSIGNMENT && step < 4) {
             CoreButton(R.string.ui_continue, "assignmentNext", !state.busy) {
-                invalid = if (step < 3) fields[visible.single().first]?.toLongOrNull()?.let { it > 0 } != true else runCatching {
+                invalid = if (step < 3) !catalogReady || !selected(visible.single().first) else runCatching {
                     LocalDateTime.parse(fields["end"]?.trim()) > LocalDateTime.parse(fields["start"]?.trim())
                 }.getOrDefault(false).not()
                 if (!invalid) step++
@@ -185,7 +205,12 @@ enum class ProvisionForm(val title: Int) {
                     LocalDateTime.parse(value("start").trim()).atZone(zone).toInstant(), LocalDateTime.parse(value("end").trim()).atZone(zone).toInstant())
                 ProvisionForm.CAPACITY -> FleetChange.Capacity(value("bus").toLong(), value("capacity").toInt(), value("reference"))
             } }.getOrNull()
-            invalid = change == null || !change.valid()
+            val selectionsValid = when (form) {
+                ProvisionForm.ASSIGNMENT -> catalogReady && listOf("driver", "bus", "route").all(::selected)
+                ProvisionForm.CAPACITY -> catalogReady && selected("bus")
+                else -> true
+            }
+            invalid = change == null || !change.valid() || !selectionsValid
             if (change != null && !invalid) {
                 clear(); outcome = null; submitting = true; save(change); fields = fields - "password"
             }

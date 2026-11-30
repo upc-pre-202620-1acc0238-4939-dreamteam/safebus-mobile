@@ -237,7 +237,7 @@
     <string name="core_save">Guardar en el servidor</string>
     <string name="core_saved_id">Registro confirmado. Identificador: %1$d</string>
     <string name="core_credential">Credencial QR generada</string>
-    <string name="core_catalog_note">Ingrese los identificadores del conductor, bus y ruta confirmados por su empresa.</string>
+    <string name="core_catalog_note">Seleccione el conductor, bus y ruta registrados por su empresa.</string>
     <string name="core_enabled">Habilitado</string>
     <string name="core_disabled">Deshabilitado</string>
     <string name="core_tracking_channel">Seguimiento del viaje</string>
@@ -322,6 +322,12 @@
     <string name="core_diagnostics_server">Servidor: %1$s</string>
     <string name="core_diagnostics_environment_local">Servidor Local de Desarrollo</string>
     <string name="core_diagnostics_environment_remote">Servidor de Producción en Nube</string>
+    <string name="catalog_choose">Seleccionar un recurso</string>
+    <string name="catalog_option">%1$s · ID %2$d</string>
+    <string name="catalog_empty">No hay recursos disponibles. Registre uno y actualice la lista.</string>
+    <string name="catalog_refresh">Actualizar listas de recursos</string>
+    <string name="catalog_unavailable">No se pudieron cargar los conductores, buses y rutas. Vuelva a intentarlo. Si el problema continúa, contacte al administrador.</string>
+    <string name="catalog_disabled">Deshabilitado</string>
 </resources>
 
 

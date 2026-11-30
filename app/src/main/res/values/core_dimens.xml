@@ -20,4 +20,5 @@
     <dimen name="core_message_height">120dp</dimen>
     <dimen name="core_photo_height">220dp</dimen>
     <dimen name="core_thumbnail">64dp</dimen>
+    <dimen name="catalog_list_height">320dp</dimen>
 </resources>

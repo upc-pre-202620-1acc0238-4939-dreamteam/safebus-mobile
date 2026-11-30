@@ -19,9 +19,17 @@ import org.junit.Test
 
 class FleetScreensTest {
     @get:Rule val compose = createComposeRule()
+    @androidx.compose.runtime.Composable private fun TestProvisionScreen(state: ScreenState<FleetState>, save: (FleetChange) -> Unit, clear: () -> Unit) {
+        val entries = listOf(1L, 2L, 3L, 4L, 8L).map { CatalogEntry(it, "Resource $it", true) }
+        ProvisionScreen(state, save, clear, ScreenState(FleetCatalog(entries, entries, entries)))
+    }
+    private fun select(field: String, id: String) {
+        compose.onNodeWithTag("provision:$field").performScrollTo().performClick()
+        compose.onNodeWithTag("provision:$field:option:$id").performScrollTo().performClick()
+    }
     private fun fillAssignment() {
         listOf("driver" to "4", "bus" to "1", "route" to "1").forEach { (field, value) ->
-            compose.onNodeWithTag("provision:$field").performScrollTo().performTextInput(value)
+            select(field, value)
             compose.onNodeWithTag("assignmentNext").performScrollTo().performClick()
         }
         chooseTime("start", 8)
@@ -38,9 +46,9 @@ class FleetScreensTest {
     }
     @Test fun missingOrReversedDatesShowFeedbackWithoutSubmitting() {
         var writes = 0
-        compose.setContent { CoreTheme { ProvisionScreen(ScreenState(FleetState()), { writes++ }, {}) } }
+        compose.setContent { CoreTheme { TestProvisionScreen(ScreenState(FleetState()), { writes++ }, {}) } }
         listOf("driver", "bus", "route").forEach { field ->
-            compose.onNodeWithTag("provision:$field").performScrollTo().performTextInput("1")
+            select(field, "1")
             compose.onNodeWithTag("assignmentNext").performScrollTo().performClick()
         }
         compose.onNodeWithTag("assignmentNext").performScrollTo().performClick()
@@ -56,7 +64,7 @@ class FleetScreensTest {
     @Test fun assignmentSaveShowsProgressThenVisibleReceiptAndPreventsDuplicateSubmit() {
         val state = mutableStateOf(ScreenState(FleetState()))
         var writes = 0
-        compose.setContent { CoreTheme { ProvisionScreen(state.value, { writes++; state.value = ScreenState(FleetState(), busy = true) }, {}) } }
+        compose.setContent { CoreTheme { TestProvisionScreen(state.value, { writes++; state.value = ScreenState(FleetState(), busy = true) }, {}) } }
         fillAssignment()
         compose.onNodeWithTag("saveProvision").performScrollTo().performClick()
         compose.onNodeWithTag("provisionFeedback").assertIsDisplayed()
@@ -69,7 +77,7 @@ class FleetScreensTest {
     }
     @Test fun unstartedSaveShowsFeedbackInsteadOfWaitingIndefinitely() {
         val state = ScreenState(FleetState())
-        compose.setContent { CoreTheme { ProvisionScreen(state, {}, {}) } }
+        compose.setContent { CoreTheme { TestProvisionScreen(state, {}, {}) } }
         fillAssignment()
         compose.onNodeWithTag("saveProvision").performScrollTo().performClick()
         compose.onNodeWithTag("provisionSaveError").assertIsDisplayed().assertTextContains("could not start", substring = true)
@@ -80,7 +88,7 @@ class FleetScreensTest {
     }
     @Test fun assignmentRejectionRemainsVisibleAfterRefreshWithoutPersistingInvalidData() {
         val state = mutableStateOf(ScreenState(FleetState()))
-        compose.setContent { CoreTheme { ProvisionScreen(state.value, {
+        compose.setContent { CoreTheme { TestProvisionScreen(state.value, {
             val failure = Failure.fromStatus(409, "ASSIGNMENT_OVERLAP")
             state.value = ScreenState(FleetState(saveResult = DomainResult.Error(failure)), failure = failure)
         }, {}) } }
@@ -112,9 +120,9 @@ class FleetScreensTest {
     }
     @Test fun assignmentWizardRequiresReviewBeforePersistingAndRetainsBackValues() {
         var saved: FleetChange? = null
-        compose.setContent { CoreTheme { ProvisionScreen(ScreenState(FleetState()), { saved = it }, {}) } }
+        compose.setContent { CoreTheme { TestProvisionScreen(ScreenState(FleetState()), { saved = it }, {}) } }
         listOf("driver" to "1", "bus" to "2", "route" to "3").forEach { (field, value) ->
-            compose.onNodeWithTag("provision:$field").performScrollTo().performTextInput(value)
+            select(field, value)
             compose.onNodeWithTag("assignmentNext").performScrollTo().performClick()
         }
         chooseTime("start", 8)
@@ -184,7 +192,7 @@ class FleetScreensTest {
     }
     @Test fun invalidAssignmentShowsFeedbackAndDoesNotSubmit() {
         var writes = 0
-        compose.setContent { CoreTheme { ProvisionScreen(ScreenState(FleetState()), { writes++ }, {}) } }
+        compose.setContent { CoreTheme { TestProvisionScreen(ScreenState(FleetState()), { writes++ }, {}) } }
         compose.onNodeWithTag("assignmentNext").performScrollTo().performClick()
         compose.onNodeWithTag("coreError").assertExists()
         assertEquals(0, writes)
