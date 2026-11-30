@@ -15,7 +15,7 @@ private data class Decision(val title: Int, val id: String, val needsText: Boole
 
 @Composable private fun ContributionProgress(count: Int) {
     Text(stringResource(R.string.core_contributors, count))
-    LinearProgressIndicator(progress = { (count / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.outlineVariant,
+    LinearProgressIndicator(progress = { (count / 4f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.outlineVariant,
         color = MaterialTheme.colorScheme.secondary)
 }
 

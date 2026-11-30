@@ -179,7 +179,7 @@
     <string name="core_emergencies">Emergencias</string>
     <string name="core_reviews">Revisiones</string>
     <string name="core_view_photo">Ver evidencia privada</string>
-    <string name="core_contributors">%1$d de 3 pasajeros</string>
+    <string name="core_contributors">%1$d de 4 pasajeros</string>
     <string name="core_case_reference">Referencia: %1$s</string>
     <string name="core_bus_reference">Bus %1$d</string>
     <string name="core_approve">Aprobar emergencia</string>
