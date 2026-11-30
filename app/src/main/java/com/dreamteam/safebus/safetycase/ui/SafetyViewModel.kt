@@ -10,8 +10,12 @@ data class SafetyState(val driverAlerts: List<Emergency> = emptyList(),
     val decisionSaved: Boolean = false, val loaded: Boolean = false)
 
 class SafetyViewModel(private val repository: SafetyRepository, dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate) : TaskViewModel<SafetyState>(SafetyState(), dispatcher) {
-    fun alerts() = execute { old -> repository.driverAlerts().map { old.copy(driverAlerts = it, loaded = true) } }
-    fun review() = execute { old -> repository.queue().map { old.copy(queue = it, loaded = true) } }
+    fun alerts() = loadAlerts(false)
+    fun alertsInBackground() = loadAlerts(state.value.value.loaded)
+    private fun loadAlerts(background: Boolean) = execute(background) { old -> repository.driverAlerts().map { old.copy(driverAlerts = it, loaded = true) } }
+    fun review() = loadReview(false)
+    fun reviewInBackground() = loadReview(state.value.value.queue != null)
+    private fun loadReview(background: Boolean) = execute(background) { old -> repository.queue().map { old.copy(queue = it, loaded = true) } }
     fun evidence(id: String) = execute { old ->
         update(old.copy(evidence = null))
         repository.evidence(id).map { old.copy(evidence = it) }
