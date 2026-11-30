@@ -16,7 +16,7 @@ class ConnectedLaunchTest {
         }
     }
     @Test fun publicContactNavigationReturnsToRealLogin() {
-        compose.waitUntil(10000) { compose.onAllNodesWithTag("openContact").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("openContact").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
         compose.onNodeWithTag("openContact").performScrollTo().performClick()
         compose.onNodeWithTag("contactCompany").assertExists()
         compose.onNodeWithTag("sendContact").assertIsNotEnabled()
@@ -24,7 +24,7 @@ class ConnectedLaunchTest {
         compose.onNodeWithTag("welcomeLogin").assertExists()
     }
     @Test fun productionLauncherOpensConnectedAccessWithoutPrototypeControls() {
-        compose.waitUntil(10000) { compose.onAllNodesWithTag("welcomeLogin").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("welcomeLogin").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
         compose.onNodeWithTag("welcomeLogin").performScrollTo().performClick()
         compose.onNodeWithTag("coreSignIn").assertIsNotEnabled()
         compose.onNodeWithTag("validQr").assertDoesNotExist()
