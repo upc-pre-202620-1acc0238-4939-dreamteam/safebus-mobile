@@ -324,6 +324,9 @@
     <string name="catalog_refresh">Refresh resource lists</string>
     <string name="catalog_unavailable">Unable to load the drivers, buses and routes. Try again. If the problem continues, contact your administrator.</string>
     <string name="catalog_disabled">Disabled</string>
+    <string name="core_profile_loading">Loading your name…</string>
+    <string name="core_profile_unavailable">Your name could not be loaded.</string>
+    <string name="core_profile_retry">Retry loading name</string>
 </resources>
 
 

@@ -82,6 +82,9 @@ class AccountScope(val session: Session, endpoint: String, localHttp: Boolean, s
     val panicModel = models.model("panic") { PanicViewModel(safety) }
     val fleetModel = models.model("fleet") { FleetViewModel(fleet) }
     val catalogModel = models.model("catalog") { com.dreamteam.safebus.fleet.ui.FleetCatalogViewModel(catalog) }
+    val driverProfileModel = models.model("driverProfile") {
+        com.dreamteam.safebus.fleet.ui.DriverProfileViewModel(com.dreamteam.safebus.fleet.data.RemoteDriverProfileRepository(api))
+    }
     val syncModel = models.model("sync") { SyncViewModel(outbox::count, outbox::flush) }
     private val counting = RemoteCountingRepository(api)
     private val counterService = HttpCounterService(endpoint, localHttp, { session.role == Role.SUPERVISOR && token() != null }, engine)

@@ -8,8 +8,41 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.time.Instant
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 class AccountScopeTest {
+    @Test fun driverNamesBelongToTheirSessionAndAreNeverPersisted() = runBlocking {
+        val store = BackendIntegrationTest.MemoryStore()
+        val engine = HttpEngine { request ->
+            assertEquals("https://example.com/api/v1/drivers/me", request.url)
+            when (request.token) {
+                "first" -> ApiResponse(200, """{"fullName":"Mateo"}""".toByteArray())
+                "second" -> ApiResponse(200, """{"fullName":"Ana"}""".toByteArray())
+                else -> ApiResponse(404, "{}".toByteArray())
+            }
+        }
+        for ((token, name) in listOf("first" to "Mateo", "second" to "Ana", "missing" to null)) {
+            val session = Session("45", Role.DRIVER, token, Instant.now().plusSeconds(100), 1)
+            val account = withContext(Dispatchers.Main) {
+                AccountScope(session, "https://example.com", false, store, engine, { token }, {}).also {
+                    assertNull(it.driverProfileModel.state.value.value)
+                    it.driverProfileModel.refresh()
+                }
+            }
+            try {
+                val state = withTimeout(5000) { account.driverProfileModel.state.first { !it.busy } }
+                assertEquals(name, state.value?.fullName)
+                if (name == null) assertEquals(FailureKind.NOT_FOUND, state.failure?.kind)
+                else assertNull(state.failure)
+                assertTrue(store.data.isEmpty())
+            } finally { withContext(Dispatchers.Main) { account.dispose() } }
+        }
+    }
+
     @Test fun disconnectingAccountStopsTrackingAndKeepsPrivateStateIsolated() {
         val store = object : SecureStore {
             val data = mutableMapOf<String, ByteArray>()

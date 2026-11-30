@@ -27,6 +27,7 @@ import com.dreamteam.safebus.*
 import com.dreamteam.safebus.R
 import com.dreamteam.safebus.fleet.ui.*
 import com.dreamteam.safebus.fleet.domain.FleetBus
+import com.dreamteam.safebus.fleet.domain.DriverProfile
 import com.dreamteam.safebus.iam.domain.Role
 import com.dreamteam.safebus.iam.ui.AccessScreen
 import com.dreamteam.safebus.safetycase.data.LiveEvent
@@ -235,7 +236,14 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
                     tab == Destination.SHIFT -> TripScreen(trip, tracking, account.tripModel::refresh, account.tripModel::activate, account.tripModel::close, requestPermission)
                     tab == Destination.FLEET -> FleetScreen(fleet, account.fleetModel::refresh) { selectedBus = it }
                     tab == Destination.ASSIGNMENTS -> ProvisionScreen(fleet, account.fleetModel::save, account.fleetModel::clearReceipt, catalog, account.catalogModel::refresh)
-                    tab == Destination.ACCOUNT -> AccountScreen(account.session.role, account.session.userId, application.endpoint, sync, account.syncModel::retry, signOut, language, onLanguage)
+                    tab == Destination.ACCOUNT -> {
+                        val profile by account.driverProfileModel.state.collectAsState()
+                        LaunchedEffect(account, foreground) {
+                            if (foreground && account.session.role == Role.DRIVER) account.driverProfileModel.refresh()
+                        }
+                        AccountScreen(account.session.role, account.session.userId, application.endpoint, sync, account.syncModel::retry, signOut, language, onLanguage,
+                            profile, account.driverProfileModel::refresh)
+                    }
                     else -> {
                         val mode = when (tab) {
                             Destination.DRIVER_ALERTS -> SafetyTab.DRIVER_ALERTS
@@ -269,12 +277,23 @@ fun roleLabel(role: Role) = when (role) { Role.DRIVER -> R.string.core_role_driv
         if (bus.shiftId != null && sourceId != null) { { model.clearCredential(); counter = true } } else null, back)
 }
 
-@Composable private fun AccountScreen(role: Role, user: String, endpoint: String = "", sync: ScreenState<Int?>, retry: () -> Unit, signOut: () -> Unit, language: String, onLanguage: (String) -> Unit) {
+@Composable internal fun AccountScreen(role: Role, user: String, endpoint: String = "", sync: ScreenState<Int?>, retry: () -> Unit, signOut: () -> Unit, language: String, onLanguage: (String) -> Unit,
+    profile: ScreenState<DriverProfile?> = ScreenState(null), retryProfile: () -> Unit = {}) {
     var confirm by remember { mutableStateOf(false) }
     CorePage(R.string.core_account) {
         CoreCard(stringResource(roleLabel(role))) {
             CoreIcon(R.drawable.ic_account_circle)
-            Text(stringResource(R.string.core_user_id, user))
+            if (role == Role.DRIVER) {
+                when {
+                    profile.busy -> Text(stringResource(R.string.core_profile_loading), Modifier.testTag("driverProfileLoading"))
+                    profile.failure != null || profile.value == null -> {
+                        Text(stringResource(R.string.core_profile_unavailable), Modifier.testTag("driverProfileUnavailable"))
+                        profile.failure?.let { FailureNotice(it) }
+                        CoreButton(R.string.core_profile_retry, "retryDriverProfile", secondary = true, action = retryProfile)
+                    }
+                    else -> Text(profile.value.fullName, Modifier.testTag("driverProfileName"))
+                }
+            } else Text(stringResource(R.string.core_user_id, user))
         }
         if (endpoint.isNotBlank()) DiagnosticsCard(endpoint, sync.value ?: 0, Modifier.testTag("accountDiagnostics"))
         Text(stringResource(R.string.ui_account_help))
