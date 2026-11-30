@@ -294,6 +294,8 @@
     <string name="fleet_driver_inactive">No active driver shift</string>
     <string name="fleet_no_emergencies">No active emergencies</string>
     <plurals name="fleet_active_emergencies"><item quantity="one">%d active emergency</item><item quantity="other">%d active emergencies</item></plurals>
+    <plurals name="fleet_registered_passengers"><item quantity="one">%d passenger with an active journey</item><item quantity="other">%d passengers with active journeys</item></plurals>
+    <string name="fleet_passenger_count_unavailable">Registered passenger count unavailable</string>
 </resources>
 
 

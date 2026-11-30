@@ -297,6 +297,8 @@
     <string name="fleet_driver_inactive">Sin turno de conductor activo</string>
     <string name="fleet_no_emergencies">Sin emergencias activas</string>
     <plurals name="fleet_active_emergencies"><item quantity="one">%d emergencia activa</item><item quantity="many">%d emergencias activas</item><item quantity="other">%d emergencias activas</item></plurals>
+    <plurals name="fleet_registered_passengers"><item quantity="one">%d pasajero con viaje activo</item><item quantity="many">%d pasajeros con viaje activo</item><item quantity="other">%d pasajeros con viaje activo</item></plurals>
+    <string name="fleet_passenger_count_unavailable">Conteo de pasajeros registrados no disponible</string>
 </resources>
 
 

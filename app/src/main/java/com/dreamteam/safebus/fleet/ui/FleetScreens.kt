@@ -67,6 +67,8 @@ import java.time.ZoneId
                 bus.route?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                 bus.driver?.let { Text(stringResource(R.string.core_driver_name, it)) }
                 FleetBusStatus(bus)
+                Text(bus.registeredPassengerCount?.let { pluralStringResource(R.plurals.fleet_registered_passengers, it, it) }
+                    ?: stringResource(R.string.fleet_passenger_count_unavailable), Modifier.testTag("passengerCount:${bus.id}"))
                 Text(stringResource(R.string.core_open_cases,
                     pluralStringResource(R.plurals.core_emergency_count, bus.emergencyCount, bus.emergencyCount),
                     pluralStringResource(R.plurals.core_pending_reviews, bus.pendingGroups, bus.pendingGroups)), style = MaterialTheme.typography.bodyMedium)
